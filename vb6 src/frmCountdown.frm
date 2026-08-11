@@ -57,34 +57,35 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
 
-Private Const COUNTDOWN_TEXT = "Shutting down in %s seconds."
+Private Const COUNTDOWN_TEXT_ACTION As String = "%a"
+Private Const COUNTDOWN_TEXT_SECONDS As String = "%s"
+Private Const COUNTDOWN_TEXT As String = COUNTDOWN_TEXT_ACTION & " in " & COUNTDOWN_TEXT_SECONDS & " seconds."
 
 Dim WithEvents CountdownTimer As RebootTimer
 Attribute CountdownTimer.VB_VarHelpID = -1
 
 Dim EndTime As Date
+Dim EndAction As RebootOrShutdown
+
 Dim CancelCountdown As Boolean
 
 Friend Sub SetForm()
   WindowOnTop Me.hWnd, True
-  lblCountdown.Visible = False
-  lblCountdown.Caption = GetCountdownText(999)
   lblCountdown.Move (Screen.TwipsPerPixelX * 15), (Screen.TwipsPerPixelY * 15)
-  Me.Width = ((Me.Width - Me.ScaleWidth) + (lblCountdown.Width + (lblCountdown.Left * 2)))
   Me.Height = ((Me.Height - Me.ScaleHeight) + ((lblCountdown.Height + (lblCountdown.Top * 2)) + cmdCancel.Height))
-  lblCountdown.Caption = ""
-  lblCountdown.Visible = True
-  cmdCancel.Move (Me.ScaleWidth - (cmdCancel.Width + (Screen.TwipsPerPixelX * 5))), (Me.ScaleHeight - (cmdCancel.Height + (Screen.TwipsPerPixelY * 5)))
-  Me.Move (Screen.Width - Me.Width) \ 2, (Screen.Height - Me.Height) \ 2
-  Me.Show
 End Sub
 
-Friend Sub SetCountdownTimer(Optional CountdownSeconds As Integer = COUNTDOWN_SECONDS)
+Friend Sub SetCountdownTimer(CountdownSeconds As Integer, ShutdownAction As RebootOrShutdown)
   KillCountdownTimer
   Set CountdownTimer = New RebootTimer
   CountdownTimer.Interval = 500
   EndTime = DateAdd("s", CLng(CountdownSeconds), Now)
+  EndAction = ShutdownAction
   UpdateCountdownText
+  Me.Width = ((Me.Width - Me.ScaleWidth) + (lblCountdown.Width + (lblCountdown.Left * 2)))
+  Me.Move (Screen.Width - Me.Width) \ 2, (Screen.Height - Me.Height) \ 2
+  cmdCancel.Move (Me.ScaleWidth - (cmdCancel.Width + (Screen.TwipsPerPixelX * 5))), (Me.ScaleHeight - (cmdCancel.Height + (Screen.TwipsPerPixelY * 5)))
+  Me.Show
   CountdownTimer.Enabled = True
 End Sub
 
@@ -95,7 +96,7 @@ Private Sub KillCountdownTimer()
 End Sub
 
 Private Function GetCountdownText(RemainingSeconds As Integer) As String
-  GetCountdownText = Replace$(COUNTDOWN_TEXT, "%s", CStr(RemainingSeconds))
+  GetCountdownText = Replace$(Replace$(COUNTDOWN_TEXT, COUNTDOWN_TEXT_SECONDS, CStr(RemainingSeconds)), COUNTDOWN_TEXT_ACTION, IIf(EndAction = rsReboot, "Rebooting", "Shutting down"))
 End Function
 
 Private Sub UpdateCountdownText()
@@ -111,7 +112,8 @@ Private Sub CountdownTimer_Timer()
   If (Now >= EndTime Or CancelCountdown = True) Then
     Unload Me
     If CancelCountdown = True Then Exit Sub
-    TriggerShutdown False
+    If EndAction = rsShutdown Then RegisterRunOnce
+    TriggerShutdown EndAction
   Else
     UpdateCountdownText
   End If

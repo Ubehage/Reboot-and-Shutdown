@@ -1,7 +1,7 @@
 Attribute VB_Name = "modMain"
 Option Explicit
 
-Private Const CMD_SHUTDOWN = "uyhgbrf"
+Private Const CMD_SHUTDOWN As String = "uyhgbrf"
 
 Global Const COUNTDOWN_SECONDS As Integer = 5
 
@@ -36,19 +36,10 @@ Global Const COLOR_OUTLINE_LIGHT As Long = 7368816
 
 Sub Main()
   InitCommonControls
-  Dim r As Boolean
-  If LCase$(Command$) = CMD_SHUTDOWN Then r = False Else r = True
-  If r = True Then
-    RegisterRunOnce
-    TriggerShutdown r
-  Else
-    Load frmCountdown
-    frmCountdown.SetForm
-    frmCountdown.SetCountdownTimer COUNTDOWN_SECONDS
-  End If
+  StartCountdown COUNTDOWN_SECONDS, IIf(LCase$(Command$) = CMD_SHUTDOWN, RebootOrShutdown.rsShutdown, RebootOrShutdown.rsReboot)
 End Sub
 
-Private Sub RegisterRunOnce()
+Public Sub RegisterRunOnce()
   Dim hKey As Long, subKey As String
 OpenKey:
   subKey = "Software\Microsoft\Windows\CurrentVersion\RunOnce"
@@ -64,4 +55,11 @@ OpenKey:
   p = """" & GetAppPath() & """ " & CMD_SHUTDOWN
   Call RegSetValueEx(hKey, "Reboot and Shutdown", 0, REG_SZ, p & vbNullChar, Len(p))
   Call RegCloseKey(hKey)
+End Sub
+
+Private Sub StartCountdown(CountdownSeconds As Integer, ShutdownAction As RebootOrShutdown)
+  If Not (ShutdownAction = rsReboot Or ShutdownAction = rsShutdown) Then Exit Sub
+  Load frmCountdown
+  frmCountdown.SetForm
+  frmCountdown.SetCountdownTimer CountdownSeconds, ShutdownAction
 End Sub

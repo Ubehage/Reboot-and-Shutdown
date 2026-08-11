@@ -18,6 +18,11 @@ Private Const TOKEN_ADJUST_PRIVILEGES As Long = &H20
 Private Const TOKEN_QUERY As Long = &H8
 Private Const SE_PRIVILEGE_ENABLED As Long = &H2
 
+Public Enum RebootOrShutdown
+  rsReboot = &H0
+  rsShutdown = &H1
+End Enum
+
 Private Type LUID
   dwLowPart As Long
   dwHighPart As Long
@@ -42,12 +47,12 @@ Private Declare Function AdjustTokenPrivileges Lib "advapi32" (ByVal TokenHandle
 Private Declare Function ExitWindowsEx Lib "user32" (ByVal dwOptions As Long, ByVal dwReserved As Long) As Long
 Private Declare Function InitiateShutdown Lib "advapi32.dll" Alias "InitiateShutdownW" (ByVal lpMachineName As Long, ByVal lpMessage As Long, ByVal dwGracePeriod As Long, ByVal dwShutdownFlags As Long, ByVal dwReason As Long) As Long
 
-Public Sub TriggerShutdown(Optional DoReboot As Boolean = False)
+Public Sub TriggerShutdown(Optional ShutdownAction As RebootOrShutdown = rsShutdown)
   Call EnableShutdownPrivileges
   If IsWindowsVistaOrHigher() = True Then
-    Call InitiateShutdown(0&, 0&, 0&, SHUTDOWN_INSTALL_UPDATES Or IIf(DoReboot, SHUTDOWN_RESTART, SHUTDOWN_POWEROFF), SHTDN_REASON_MAJOR_OPERATINGSYSTEM Or SHTDN_REASON_MINOR_UPGRADE)
+    Call InitiateShutdown(0&, 0&, 0&, SHUTDOWN_INSTALL_UPDATES Or IIf(ShutdownAction = rsReboot, SHUTDOWN_RESTART, SHUTDOWN_POWEROFF), SHTDN_REASON_MAJOR_OPERATINGSYSTEM Or SHTDN_REASON_MINOR_UPGRADE)
   Else
-    Call ExitWindowsEx(IIf(DoReboot, EWX_REBOOT, EWX_SHUTDOWN), 0&)
+    Call ExitWindowsEx(IIf(ShutdownAction = rsReboot, EWX_REBOOT, EWX_SHUTDOWN), 0&)
   End If
 End Sub
 
@@ -74,4 +79,3 @@ Private Function EnableShutdownPrivileges() As Boolean
     End If
   End If
 End Function
-
