@@ -112,7 +112,7 @@ Private Sub CountdownTimer_Timer()
   If (Now >= EndTime Or CancelCountdown = True) Then
     Unload Me
     If CancelCountdown = True Then Exit Sub
-    If EndAction = rsShutdown Then RegisterRunOnce
+    If EndAction = rsReboot Then RegisterRunOnce
     TriggerShutdown EndAction
   Else
     UpdateCountdownText
