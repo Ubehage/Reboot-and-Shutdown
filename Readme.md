@@ -1,4 +1,4 @@
-# Reboot and Shutdown (1.2.0)
+# Reboot and Shutdown (1.2.1)
 
 This is a small program, written for my own needs.  
 It comes in 2 flavors: A batch script, and a win32 executable written in VB6.  
@@ -20,6 +20,8 @@ The files can be run from any location. 100% portable.
 
 ## Recent changes and fixes
 ### Changes to the application:
+- 1.2.1
+  - Fixed: If registration fails, the program will alert and ask if you want to shut down immediately.
 - 1.2.0
   - Added countdown to both reboot and shutdown.
 - 1.1.1

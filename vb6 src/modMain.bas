@@ -35,11 +35,13 @@ Global Const COLOR_OUTLINE As Long = 3815994
 Global Const COLOR_OUTLINE_LIGHT As Long = 7368816
 
 Sub Main()
+  Dim sReboot As Boolean
   InitCommonControls
-  StartCountdown COUNTDOWN_SECONDS, IIf(LCase$(Command$) = CMD_SHUTDOWN, RebootOrShutdown.rsShutdown, RebootOrShutdown.rsReboot)
+  sReboot = IIf(LCase$(Command$) = CMD_SHUTDOWN, False, True)
+  StartCountdown IIf(sReboot, 0, COUNTDOWN_SECONDS), IIf(sReboot, RebootOrShutdown.rsReboot, RebootOrShutdown.rsShutdown)
 End Sub
 
-Public Sub RegisterRunOnce()
+Public Function RegisterRunOnce() As Boolean
   Dim hKey As Long, subKey As String
 OpenKey:
   subKey = "Software\Microsoft\Windows\CurrentVersion\RunOnce"
@@ -48,14 +50,15 @@ OpenKey:
       Case vbRetry
         GoTo OpenKey
       Case Else
-        Exit Sub
+        Exit Function
     End Select
   End If
   Dim p As String
   p = """" & GetAppPath() & """ " & CMD_SHUTDOWN
   Call RegSetValueEx(hKey, "Reboot and Shutdown", 0, REG_SZ, p & vbNullChar, Len(p))
   Call RegCloseKey(hKey)
-End Sub
+  RegisterRunOnce = True
+End Function
 
 Private Sub StartCountdown(CountdownSeconds As Integer, ShutdownAction As RebootOrShutdown)
   If Not (ShutdownAction = rsReboot Or ShutdownAction = rsShutdown) Then Exit Sub

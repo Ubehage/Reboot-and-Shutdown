@@ -78,7 +78,7 @@ End Sub
 Friend Sub SetCountdownTimer(CountdownSeconds As Integer, ShutdownAction As RebootOrShutdown)
   KillCountdownTimer
   Set CountdownTimer = New RebootTimer
-  CountdownTimer.Interval = 500
+  CountdownTimer.Interval = IIf(CountdownSeconds > 0, 500, 1)
   EndTime = DateAdd("s", CLng(CountdownSeconds), Now)
   EndAction = ShutdownAction
   UpdateCountdownText
@@ -112,7 +112,17 @@ Private Sub CountdownTimer_Timer()
   If (Now >= EndTime Or CancelCountdown = True) Then
     Unload Me
     If CancelCountdown = True Then Exit Sub
-    If EndAction = rsReboot Then RegisterRunOnce
+    If EndAction = rsReboot Then
+      If RegisterRunOnce() = False Then
+        Select Case MsgBox("Could not register application correctly." & vbCrLf & _
+                          "Cannot reboot. Shut down now?", vbYesNo Or vbCritical Or vbDefaultButton2, "Error saving to the registry")
+          Case vbYes
+            TriggerShutdown rsShutdown
+          Case Else
+            Exit Sub
+        End Select
+      End If
+    End If
     TriggerShutdown EndAction
   Else
     UpdateCountdownText
