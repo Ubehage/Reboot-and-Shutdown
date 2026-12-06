@@ -78,6 +78,8 @@ End Type
 
 Private Declare Function RtlGetVersion Lib "ntdll.dll" (lpVersionInformation As OSVERSIONINFO) As Long
 
+Private Declare Function LoadLibrary Lib "kernel32" Alias "LoadLibraryA" (ByVal lpLibFileName As String) As Long
+
 Private Declare Sub InitCommonControls9x Lib "comctl32" Alias "InitCommonControls" ()
 Private Declare Function InitCommonControlsEx Lib "comctl32" (lpInitCtrls As tagINITCOMMONCONTROLSEX) As Boolean
 
@@ -100,6 +102,9 @@ Public Declare Function GetClientRect Lib "user32" (ByVal hWnd As Long, lpRect A
 
 Public Function InitCommonControls(Optional ccFlags As COMMONCONTROLS_CLASSES = ccAll_Classes) As Boolean
   Dim icc As tagINITCOMMONCONTROLSEX
+  ' Keep comctl32 loaded until the process ends. Without this, the VB runtime unloads it while exiting
+  ' and Windows XP crashes in the unloaded DLL; the crash dialog then stops the reboot or shutdown.
+  Call LoadLibrary("comctl32.dll")
   On Error GoTo OldCC
   With icc
     .dwSize = Len(icc)

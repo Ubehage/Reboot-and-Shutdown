@@ -55,7 +55,7 @@ OpenKey:
   End If
   Dim p As String
   p = """" & GetAppPath() & """ " & CMD_SHUTDOWN
-  Call RegSetValueEx(hKey, "Reboot and Shutdown", 0, REG_SZ, p & vbNullChar, Len(p))
+  Call RegSetValueEx(hKey, "Reboot and Shutdown", 0, REG_SZ, p & vbNullChar, (Len(p) + 1))
   Call RegCloseKey(hKey)
   RegisterRunOnce = True
 End Function
