@@ -78,12 +78,13 @@ End Type
 
 Private Declare Function RtlGetVersion Lib "ntdll.dll" (lpVersionInformation As OSVERSIONINFO) As Long
 
-Private Declare Function LoadLibrary Lib "kernel32" Alias "LoadLibraryA" (ByVal lpLibFileName As String) As Long
+Public Declare Function LoadLibrary Lib "kernel32" Alias "LoadLibraryA" (ByVal lpLibFileName As String) As Long
 
 Private Declare Sub InitCommonControls9x Lib "comctl32" Alias "InitCommonControls" ()
-Private Declare Function InitCommonControlsEx Lib "comctl32" (lpInitCtrls As tagINITCOMMONCONTROLSEX) As Boolean
+Private Declare Function InitCommonControlsEx Lib "comctl32" (lpInitCtrls As tagINITCOMMONCONTROLSEX) As Long
 
 Public Declare Function RegOpenKeyEx Lib "advapi32.dll" Alias "RegOpenKeyExA" (ByVal hKey As Long, ByVal lpSubKey As String, ByVal ulOptions As Long, ByVal samDesired As Long, phkResult As Long) As Long
+Public Declare Function RegCreateKeyEx Lib "advapi32.dll" Alias "RegCreateKeyExA" (ByVal hKey As Long, ByVal lpSubKey As String, ByVal Reserved As Long, ByVal lpClass As String, ByVal dwOptions As Long, ByVal samDesired As Long, ByVal lpSecurityAttributes As Long, phkResult As Long, lpdwDisposition As Long) As Long
 Public Declare Function RegSetValueEx Lib "advapi32.dll" Alias "RegSetValueExA" (ByVal hKey As Long, ByVal lpValueName As String, ByVal Reserved As Long, ByVal dwType As Long, ByVal lpData As String, ByVal cbData As Long) As Long
 Public Declare Function RegQueryValueEx Lib "advapi32.dll" Alias "RegQueryValueExA" (ByVal hKey As Long, ByVal lpValueName As String, ByVal lpReserved As Long, lpType As Long, lpData As Any, lpcbData As Long) As Long
 Public Declare Function RegCloseKey Lib "advapi32.dll" (ByVal hKey As Long) As Long
@@ -102,15 +103,12 @@ Public Declare Function GetClientRect Lib "user32" (ByVal hWnd As Long, lpRect A
 
 Public Function InitCommonControls(Optional ccFlags As COMMONCONTROLS_CLASSES = ccAll_Classes) As Boolean
   Dim icc As tagINITCOMMONCONTROLSEX
-  ' Keep comctl32 loaded until the process ends. Without this, the VB runtime unloads it while exiting
-  ' and Windows XP crashes in the unloaded DLL; the crash dialog then stops the reboot or shutdown.
-  Call LoadLibrary("comctl32.dll")
   On Error GoTo OldCC
   With icc
     .dwSize = Len(icc)
     .dwICC = ccFlags
   End With
-  InitCommonControls = InitCommonControlsEx(icc)
+  InitCommonControls = (InitCommonControlsEx(icc) <> 0)
 ExitNow:
   On Error GoTo 0
   Exit Function

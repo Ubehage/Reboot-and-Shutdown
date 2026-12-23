@@ -36,16 +36,21 @@ Global Const COLOR_OUTLINE_LIGHT As Long = 7368816
 
 Sub Main()
   Dim sReboot As Boolean
-  InitCommonControls
-  sReboot = IIf(LCase$(Command$) = CMD_SHUTDOWN, False, True)
+  ' Keep comctl32 loaded until the process ends. Without this, the VB runtime unloads it while exiting
+  ' and the program crashes in the unloaded DLL; the crash dialog then stops the reboot or shutdown.
+  ' ccStandard_Classes is left out: the VB6 controls don't need it (common standard, VB6.md).
+  Call LoadLibrary("comctl32.dll")
+  Call InitCommonControls(ccAll_Classes And Not ccStandard_Classes)
+  sReboot = IIf(LCase$(Trim$(Command$)) = CMD_SHUTDOWN, False, True)
   StartCountdown IIf(sReboot, 0, COUNTDOWN_SECONDS), IIf(sReboot, RebootOrShutdown.rsReboot, RebootOrShutdown.rsShutdown)
 End Sub
 
 Public Function RegisterRunOnce() As Boolean
-  Dim hKey As Long, subKey As String
+  Dim hKey As Long, subKey As String, lDisposition As Long
 OpenKey:
   subKey = "Software\Microsoft\Windows\CurrentVersion\RunOnce"
-  If RegOpenKeyEx(HKEY_CURRENT_USER, "Software\Microsoft\Windows\CurrentVersion\RunOnce", 0, KEY_SET_VALUE, hKey) <> 0 Then
+  ' Creates the RunOnce key when it does not exist (it is missing on some PCs), otherwise opens it.
+  If RegCreateKeyEx(HKEY_CURRENT_USER, "Software\Microsoft\Windows\CurrentVersion\RunOnce", 0, vbNullString, 0, KEY_SET_VALUE, 0, hKey, lDisposition) <> 0 Then
     Select Case MsgBox("Error: Could not write to Windows registry!", vbRetryCancel Or vbCritical, "Reboot and Shutdown - ERROR!")
       Case vbRetry
         GoTo OpenKey

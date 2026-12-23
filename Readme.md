@@ -1,4 +1,4 @@
-# Reboot and Shutdown (1.2.3)
+# Reboot and Shutdown (1.2.4)
 
 This is a small program, written for my own needs.  
 It comes in 2 flavors: A batch script, and a win32 executable written in VB6.  
@@ -20,6 +20,10 @@ The files can be run from any location. 100% portable.
 
 ## Recent changes and fixes
 ### Changes to the application:
+- 1.2.4
+  - Changed: The common controls are set up the same way as in the other PowerTools, which keeps the program from crashing when it closes.
+  - Fixed: On PCs where Windows has no "RunOnce" registry key yet, the program could not register itself and did not reboot. It now creates the key.
+  - Fixed: A space after the shutdown argument on the command line made the program reboot instead of shutting down.
 - 1.2.3
   - Fixed: Four common-controls constants were written as decimal numbers instead of hexadecimal, so the program asked Windows for the wrong set of common controls.
 - 1.2.2
