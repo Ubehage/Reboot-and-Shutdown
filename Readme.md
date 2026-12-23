@@ -1,4 +1,4 @@
-# Reboot and Shutdown (1.2.2)
+# Reboot and Shutdown (1.2.3)
 
 This is a small program, written for my own needs.  
 It comes in 2 flavors: A batch script, and a win32 executable written in VB6.  
@@ -20,6 +20,8 @@ The files can be run from any location. 100% portable.
 
 ## Recent changes and fixes
 ### Changes to the application:
+- 1.2.3
+  - Fixed: Four common-controls constants were written as decimal numbers instead of hexadecimal, so the program asked Windows for the wrong set of common controls.
 - 1.2.2
   - Fixed: On Windows XP the program crashed while closing, and the crash report stopped the reboot and the shutdown until someone clicked "End now".
   - Fixed: The entry that starts the program again after the reboot is now stored with its closing null character, as Windows requires.
